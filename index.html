@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFIQ GOLD SCALPING PRO V4.1</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+background:#080d16;
+color:white;
+font-family:Arial,sans-serif;
+padding:15px;
+}
+
+.container{max-width:500px;margin:auto}
+
+.header{
+text-align:center;
+padding:25px 5px;
+border-bottom:1px solid #27364c;
+}
+
+.header h1{color:#e9b949;font-size:22px}
+.header p{color:#91a0b5;font-size:12px;margin-top:9px}
+
+.card{
+background:#111b2b;
+border:1px solid #27374e;
+border-radius:14px;
+padding:17px;
+margin-top:15px;
+}
+
+.label{color:#91a5bc;font-size:12px;margin-bottom:10px}
+.price{color:#e9bd54;font-size:32px;font-weight:bold}
+.status{font-size:12px;margin-top:10px;color:#00e6a0}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:15px;
+}
+
+.box{
+background:#172439;
+padding:15px;
+border-radius:11px;
+min-width:0;
+}
+
+.box small{color:#91a5bd;font-size:11px}
+.box h3{margin-top:9px;font-size:15px;overflow-wrap:anywhere}
+
+.buy{color:#00e6a0}
+.sell{color:#ff596b}
+.wait{color:#f2c75c}
+.neutral{color:#a9b8ca}
+
+.signal{text-align:center;padding:25px 10px}
+.signal h2{font-size:38px;margin-top:12px}
+.signal p{
+color:#a0b0c5;
+font-size:12px;
+line-height:1.7;
+margin-top:12px;
+}
+
+.detail{
+display:flex;
+justify-content:space-between;
+gap:12px;
+padding:14px 0;
+border-bottom:1px solid #27374e;
+font-size:13px;
+}
+
+.detail span:first-child{color:#9aacc2}
+.detail span:last-child{
+font-weight:bold;
+text-align:right;
+overflow-wrap:anywhere;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:12px;
+border:none;
+border-radius:10px;
+background:#d5a83f;
+color:#101827;
+font-size:14px;
+font-weight:bold;
+}
+
+button.secondary{background:#263a54;color:white}
+
+.alertBox{
+text-align:center;
+padding:18px;
+border:1px solid #344760;
+border-radius:12px;
+margin-top:12px;
+background:#172439;
+}
+
+#alertStatus{color:#f2c75c;font-size:12px;margin-top:8px}
+
+.footer{
+text-align:center;
+color:#72849b;
+font-size:11px;
+padding:22px 5px;
+line-height:1.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>AFIQ GOLD SCALPING PRO V4.1</h1>
+<p>FINAL EDITION | STRICT ENTRY + ALERT SYSTEM</p>
+<p>XAUUSD | M5 DIRECTION + M1 CONFIRMATION</p>
+</div>
+
+<div class="card">
+<div class="label">LIVE GOLD PRICE</div>
+<div class="price" id="price">Loading...</div>
+<div class="status" id="connection">Connecting...</div>
+</div>
+
+<div class="card">
+<div class="label">ALERT SYSTEM</div>
+
+<button onclick="enableAlerts()">ENABLE NOTIFICATION + SOUND</button>
+<button class="secondary" onclick="testAlert()">TEST ALERT</button>
+
+<div class="alertBox">
+<h3 id="alertStatus">ALERT NOT ENABLED</h3>
+<p style="font-size:11px;color:#91a5bd;margin-top:8px">
+BUY / SELL notification will appear when a new signal is detected.
+</p>
+</div>
+</div>
+
+<div class="grid">
+<div class="box"><small>MARKET DIRECTION M5</small><h3 id="direction" class="wait">WAIT</h3></div>
+<div class="box"><small>MARKET BIAS</small><h3 id="bias">NEUTRAL</h3></div>
+<div class="box"><small>M1 CONFIRMATION</small><h3 id="confirmation" class="wait">WAIT</h3></div>
+<div class="box"><small>TREND STRENGTH</small><h3 id="trend">UNKNOWN</h3></div>
+<div class="box"><small>RSI MOMENTUM</small><h3 id="rsi">---</h3></div>
+<div class="box"><small>SIGNAL STRENGTH</small><h3 id="strength">0%</h3></div>
+</div>
+
+<div class="card">
+<div class="label">MARKET ZONES</div>
+<div class="detail"><span>BUY ZONE</span><span id="buyZone">---</span></div>
+<div class="detail"><span>SELL ZONE</span><span id="sellZone">---</span></div>
+<div class="detail"><span>SUPPORT</span><span id="support">---</span></div>
+<div class="detail"><span>RESISTANCE</span><span id="resistance">---</span></div>
+</div>
+
+<div class="grid">
+<div class="box"><small>LIQUIDITY SWEEP</small><h3 id="liquidity">NONE</h3></div>
+<div class="box"><small>CANDLE PATTERN</small><h3 id="pattern">NONE</h3></div>
+</div>
+
+<div class="card">
+<div class="label">EARLY WARNING SYSTEM</div>
+<h3 id="warning" class="wait">WAITING</h3>
+<p id="warningText" style="color:#91a5bd;font-size:12px;margin-top:10px;line-height:1.6">
+Menunggu perubahan momentum market.
+</p>
+</div>
+
+<div class="card signal">
+<div class="label">AFIQ AI TRADING SIGNAL</div>
+<h2 id="signal" class="wait">WAIT</h2>
+<p id="explanation">Menunggu analisis market...</p>
+</div>
+
+<div class="card">
+<div class="label">TRADE ANALYSIS</div>
+<div class="detail"><span>ENTRY PRICE</span><span id="entry">---</span></div>
+<div class="detail"><span>STOP LOSS</span><span id="sl">---</span></div>
+<div class="detail"><span>TAKE PROFIT 1</span><span id="tp1">---</span></div>
+<div class="detail"><span>TAKE PROFIT 2</span><span id="tp2">---</span></div>
+<div class="detail"><span>RISK REWARD</span><span>1 : 1.5</span></div>
+<button onclick="refreshAll()">ANALYSE MARKET</button>
+</div>
+
+<div class="card">
+<div class="label">SYSTEM INFORMATION</div>
+<div class="detail"><span>DATA SOURCE</span><span>XAUS API</span></div>
+<div class="detail"><span>M1 CANDLES</span><span id="m1">---</span></div>
+<div class="detail"><span>M5 CANDLES</span><span id="m5">---</span></div>
+<div class="detail"><span>LAST UPDATE</span><span id="updated">---</span></div>
+<div class="detail"><span>DATA STATUS</span><span id="dataStatus">WAIT</span></div>
+</div>
+
+<div class="footer">
+AFIQ GOLD SCALPING PRO V4.1<br>
+STRICT ENTRY + ALERT SYSTEM<br>
+MANUAL EXECUTION MT5<br>
+DATA SOURCE: XAUS.COM<br><br>
+Signal strength bukan kebarangkalian menang.<br>
+Harga spot mungkin berbeza daripada harga broker.<br>
+Sentiasa semak spread dan harga MT5.<br><br>
+Trading Gold mempunyai risiko kerugian.
+</div>
+
+</div>
+
+<script>
+
+const API="https://xaus.com/api/v1";
+
+let goldPrice=null;
+let candlesM1=[];
+let candlesM5=[];
+let busy=false;
+
+let alertEnabled=false;
+let lastAlertSignal=null;
+let audioContext=null;
+
+function enableAlerts(){
+
+if("Notification" in window){
+
+Notification.requestPermission().then(permission=>{
+
+if(permission==="granted"){
+alertEnabled=true;
+document.getElementById("alertStatus").innerText="NOTIFICATION ACTIVE";
+document.getElementById("alertStatus").style.color="#00e6a0";
+}else{
+document.getElementById("alertStatus").innerText="NOTIFICATION BLOCKED";
+}
+
+});
+
+}else{
+
+document.getElementById("alertStatus").innerText=
+"BROWSER DOES NOT SUPPORT NOTIFICATION";
+
+}
+
+audioContext=new (window.AudioContext||window.webkitAudioContext)();
+
+if(audioContext.state==="suspended"){
+audioContext.resume();
+}
+
+}
+
+function playSound(){
+
+if(!audioContext)return;
+
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+
+oscillator.frequency.value=850;
+gain.gain.value=0.2;
+
+oscillator.start();
+
+oscillator.stop(audioContext.currentTime+0.4);
+
+}
+
+function sendAlert(signal){
+
+if(signal==="WAIT")return;
+
+if(signal===lastAlertSignal)return;
+
+lastAlertSignal=signal;
+
+playSound();
+
+if(navigator.vibrate){
+navigator.vibrate([300,150,300]);
+}
+
+if(
+alertEnabled&&
+"Notification" in window&&
+Notification.permission==="granted"
+){
+
+new Notification("AFIQ GOLD SCALPING PRO",{
+body:"NEW "+signal+" SIGNAL DETECTED ON XAUUSD",
+icon:""
+});
+
+}
+
+}
+
+function testAlert(){
+
+playSound();
+
+if(navigator.vibrate){
+navigator.vibrate([200,100,200]);
+}
+
+if(
+"Notification" in window&&
+Notification.permission==="granted"
+){
+
+new Notification("AFIQ ALERT TEST",{
+body:"Alert system is working."
+});
+
+}else{
+
+alert("Sound test. Allow browser notifications to receive alerts.");
+
+}
+
+}
+
+async function getJSON(url){
+
+const response=await fetch(url,{cache:"no-store"});
+
+if(!response.ok)throw new Error("API ERROR "+response.status);
+
+return await response.json();
+
+}
+
+function normalise(points){
+
+if(!Array.isArray(points))return [];
+
+return points.map(x=>({
+time:Number(x.t),
+open:Number(x.o),
+high:Number(x.h),
+low:Number(x.l),
+close:Number(x.c)
+})).filter(x=>
+Number.isFinite(x.time)&&
+Number.isFinite(x.open)&&
+Number.isFinite(x.high)&&
+Number.isFinite(x.low)&&
+Number.isFinite(x.close)&&
+x.high>=x.low
+).sort((a,b)=>a.time-b.time);
+
+}
+
+async function refreshAll(){
+
+if(busy)return;
+
+busy=true;
+
+try{
+
+document.getElementById("connection").innerText="● FETCHING DATA";
+
+const [spot,m1,m5]=await Promise.all([
+getJSON(API+"/spot?compact=1"),
+getJSON(API+"/chart?symbol=xau&range=1d&interval=1m"),
+getJSON(API+"/chart?symbol=xau&range=5d&interval=5m")
+]);
+
+const price=Number(spot.spot_usd_oz);
+
+if(!Number.isFinite(price)||price<=0)throw new Error("Invalid gold price");
+
+if(spot.stale===true||spot.data_state?.status!=="fresh"){
+throw new Error("Gold data is not fresh");
+}
+
+goldPrice=price;
+candlesM1=normalise(m1.points);
+candlesM5=normalise(m5.points);
+
+if(candlesM1.length<50||candlesM5.length<50){
+throw new Error("Insufficient candle data");
+}
+
+document.getElementById("price").innerText=goldPrice.toFixed(2);
+document.getElementById("connection").innerText="● MARKET DATA CONNECTED";
+document.getElementById("connection").style.color="#00e6a0";
+
+document.getElementById("m1").innerText=candlesM1.length;
+document.getElementById("m5").innerText=candlesM5.length;
+document.getElementById("updated").innerText=new Date().toLocaleTimeString();
+document.getElementById("dataStatus").innerText="FRESH";
+
+analyse();
+
+}catch(error){
+
+document.getElementById("connection").innerText="● DATA ERROR: "+error.message;
+document.getElementById("connection").style.color="#ff596b";
+document.getElementById("dataStatus").innerText="ERROR";
+
+showWait("Data tidak tersedia. Menunggu sambungan semula.");
+
+}finally{
+
+busy=false;
+
+}
+
+}
+
+function ema(data,period){
+
+if(data.length<period)return null;
+
+let result=data[0];
+const k=2/(period+1);
+
+for(let i=1;i<data.length;i++){
+result=data[i]*k+result*(1-k);
+}
+
+return result;
+
+}
+
+function rsi(data,period=14){
+
+if(data.length<=period)return null;
+
+let gain=0,loss=0;
+
+for(let i=data.length-period;i<data.length;i++){
+
+const change=data[i]-data[i-1];
+
+if(change>0)gain+=change;
+else loss+=Math.abs(change);
+
+}
+
+if(loss===0)return 100;
+
+const rs=gain/loss;
+
+return 100-(100/(1+rs));
+
+}
+
+function atr(data,period=14){
+
+if(data.length<=period)return null;
+
+let total=0;
+
+for(let i=data.length-period;i<data.length;i++){
+
+const c=data[i],p=data[i-1];
+
+total+=Math.max(
+c.high-c.low,
+Math.abs(c.high-p.close),
+Math.abs(c.low-p.close)
+);
+
+}
+
+return total/period;
+
+}
+
+function getLevels(data){
+
+const recent=data.slice(-30);
+
+return {
+support:Math.min(...recent.map(x=>x.low)),
+resistance:Math.max(...recent.map(x=>x.high))
+};
+
+}
+
+function candlePattern(current,previous){
+
+const range=current.high-current.low;
+
+if(range<=0)return "NONE";
+
+const body=Math.abs(current.close-current.open);
+
+const upper=current.high-Math.max(current.open,current.close);
+const lower=Math.min(current.open,current.close)-current.low;
+
+const bullish=current.close>current.open;
+const bearish=current.close<current.open;
+
+const bullEngulf=
+bullish&&previous.close<previous.open&&
+current.open<=previous.close&&
+current.close>=previous.open;
+
+const bearEngulf=
+bearish&&previous.close>previous.open&&
+current.open>=previous.close&&
+current.close<=previous.open;
+
+const bullReject=
+bullish&&lower>=Math.max(body*2,range*0.45)&&upper<=range*0.25;
+
+const bearReject=
+bearish&&upper>=Math.max(body*2,range*0.45)&&lower<=range*0.25;
+
+if(bullEngulf)return "BULLISH ENGULFING";
+if(bearEngulf)return "BEARISH ENGULFING";
+if(bullReject)return "BULLISH REJECTION";
+if(bearReject)return "BEARISH REJECTION";
+
+return "NONE";
+
+}
+
+function detectSweep(data){
+
+if(data.length<15)return "NONE";
+
+const current=data[data.length-1];
+const previous=data.slice(-13,-1);
+
+const oldLow=Math.min(...previous.map(x=>x.low));
+const oldHigh=Math.max(...previous.map(x=>x.high));
+
+if(current.low<oldLow&&current.close>oldLow)return "SELL SIDE SWEPT";
+
+if(current.high>oldHigh&&current.close<oldHigh)return "BUY SIDE SWEPT";
+
+return "NONE";
+
+}
+
+function showWait(message){
+
+document.getElementById("signal").innerText="WAIT";
+document.getElementById("signal").className="wait";
+document.getElementById("explanation").innerText=message;
+
+document.getElementById("entry").innerText="---";
+document.getElementById("sl").innerText="---";
+document.getElementById("tp1").innerText="---";
+document.getElementById("tp2").innerText="---";
+
+}
+
+function analyse(){
+
+const m1=candlesM1.slice(0,-1);
+const m5=candlesM5.slice(0,-1);
+
+if(m1.length<30||m5.length<30||!goldPrice){
+showWait("Menunggu data candle lengkap.");
+return;
+}
+
+const close1=m1.map(x=>x.close);
+const close5=m5.map(x=>x.close);
+
+const e9_5=ema(close5,9);
+const e21_5=ema(close5,21);
+const e9_1=ema(close1,9);
+const e21_1=ema(close1,21);
+
+const previousE9=ema(close5.slice(0,-1),9);
+const rsi1=rsi(close1);
+const atr1=atr(m1);
+
+if([e9_5,e21_5,e9_1,e21_1,previousE9,rsi1,atr1].some(x=>x===null||!Number.isFinite(x))){
+showWait("Indikator belum lengkap.");
+return;
+}
+
+const last5=m5[m5.length-1];
+const last=m1[m1.length-1];
+const prev=m1[m1.length-2];
+
+const bullTrend=e9_5>e21_5&&last5.close>e9_5&&e9_5>previousE9;
+const bearTrend=e9_5<e21_5&&last5.close<e9_5&&e9_5<previousE9;
+
+let direction="SIDEWAYS";
+let bias="NEUTRAL";
+
+if(bullTrend){direction="BULLISH";bias="BULLISH";}
+if(bearTrend){direction="BEARISH";bias="BEARISH";}
+
+document.getElementById("direction").innerText=direction;
+document.getElementById("direction").className=bullTrend?"buy":bearTrend?"sell":"wait";
+
+document.getElementById("bias").innerText=bias;
+document.getElementById("bias").className=bullTrend?"buy":bearTrend?"sell":"neutral";
+
+const emaDistance=Math.abs(e9_5-e21_5);
+
+let trendStrength="WEAK";
+
+if(atr1>0){
+if(emaDistance>atr1*0.15)trendStrength="MODERATE";
+if(emaDistance>atr1*0.35)trendStrength="STRONG";
+}
+
+if(direction==="SIDEWAYS")trendStrength="WEAK";
+
+document.getElementById("trend").innerText=trendStrength;
+
+const levels=getLevels(m5);
+const support=levels.support;
+const resistance=levels.resistance;
+
+document.getElementById("support").innerText=support.toFixed(2);
+document.getElementById("resistance").innerText=resistance.toFixed(2);
+
+const buyLow=support;
+const buyHigh=support+atr1*0.30;
+const sellLow=resistance-atr1*0.30;
+const sellHigh=resistance;
+
+document.getElementById("buyZone").innerText=buyLow.toFixed(2)+" - "+buyHigh.toFixed(2);
+document.getElementById("sellZone").innerText=sellLow.toFixed(2)+" - "+sellHigh.toFixed(2);
+
+const pattern=candlePattern(last,prev);
+
+document.getElementById("pattern").innerText=pattern;
+
+const bullPattern=pattern==="BULLISH ENGULFING"||pattern==="BULLISH REJECTION";
+const bearPattern=pattern==="BEARISH ENGULFING"||pattern==="BEARISH REJECTION";
+
+const liquidity=detectSweep(m1);
+
+document.getElementById("liquidity").innerText=liquidity;
+document.getElementById("liquidity").className=
+liquidity==="SELL SIDE SWEPT"?"buy":
+liquidity==="BUY SIDE SWEPT"?"sell":"neutral";
+
+const bullConfirmation=bullPattern&&last.close>e9_1&&e9_1>e21_1;
+const bearConfirmation=bearPattern&&last.close<e9_1&&e9_1<e21_1;
+
+let confirmation="NONE";
+
+if(bullConfirmation)confirmation="BULLISH";
+if(bearConfirmation)confirmation="BEARISH";
+
+document.getElementById("confirmation").innerText=confirmation;
+document.getElementById("confirmation").className=
+bullConfirmation?"buy":bearConfirmation?"sell":"wait";
+
+document.getElementById("rsi").innerText=rsi1.toFixed(1);
+document.getElementById("rsi").className=rsi1>=50?"buy":"sell";
+
+let warning="WAITING";
+let warningText="Belum ada perubahan momentum yang jelas.";
+
+if(direction==="BULLISH"&&rsi1>=50){
+warning="BULLISH MOMENTUM";
+warningText="Momentum BUY sedang berkembang. Tunggu confirmation M1.";
+}
+else if(direction==="BEARISH"&&rsi1<=50){
+warning="BEARISH MOMENTUM";
+warningText="Momentum SELL sedang berkembang. Tunggu confirmation M1.";
+}
+else if(liquidity==="SELL SIDE SWEPT"){
+warning="POTENTIAL BUY REVERSAL";
+warningText="Sell-side liquidity telah disapu. Tunggu pengesahan bullish.";
+}
+else if(liquidity==="BUY SIDE SWEPT"){
+warning="POTENTIAL SELL REVERSAL";
+warningText="Buy-side liquidity telah disapu. Tunggu pengesahan bearish.";
+}
+
+document.getElementById("warning").innerText=warning;
+document.getElementById("warningText").innerText=warningText;
+
+let signal="WAIT";
+let strength=30;
+
+let reason="Belum cukup confirmation. Tunggu setup berkualiti.";
+
+const nearSupport=last.close>=buyLow&&last.close<=buyHigh;
+const nearResistance=last.close>=sellLow&&last.close<=sellHigh;
+
+const buyConditions=
+bullTrend&&
+trendStrength!=="WEAK"&&
+bullConfirmation&&
+rsi1>=52&&rsi1<=68&&
+(liquidity==="SELL SIDE SWEPT"||nearSupport);
+
+const sellConditions=
+bearTrend&&
+trendStrength!=="WEAK"&&
+bearConfirmation&&
+rsi1>=32&&rsi1<=48&&
+(liquidity==="BUY SIDE SWEPT"||nearResistance);
+
+if(buyConditions){
+signal="BUY";
+strength=85;
+
+if(pattern==="BULLISH ENGULFING"&&liquidity==="SELL SIDE SWEPT")strength=95;
+
+reason="Strong bullish M5 + M1 confirmation + RSI + liquidity/zone confirmation.";
+}
+else if(sellConditions){
+signal="SELL";
+strength=85;
+
+if(pattern==="BEARISH ENGULFING"&&liquidity==="BUY SIDE SWEPT")strength=95;
+
+reason="Strong bearish M5 + M1 confirmation + RSI + liquidity/zone confirmation.";
+}
+
+document.getElementById("strength").innerText=strength+"%";
+
+if(signal==="WAIT"){
+showWait(reason);
+return;
+}
+
+const entry=goldPrice;
+const risk=atr1*1.5;
+
+if(!Number.isFinite(risk)||risk<=0){
+showWait("ATR tidak sah.");
+return;
+}
+
+let sl,tp1,tp2;
+
+if(signal==="BUY"){
+sl=entry-risk;
+tp1=entry+risk;
+tp2=entry+risk*1.5;
+}else{
+sl=entry+risk;
+tp1=entry-risk;
+tp2=entry-risk*1.5;
+}
+
+document.getElementById("signal").innerText=signal;
+document.getElementById("signal").className=signal==="BUY"?"buy":"sell";
+
+document.getElementById("explanation").innerText=reason+" RSI: "+rsi1.toFixed(1);
+
+document.getElementById("entry").innerText=entry.toFixed(2);
+document.getElementById("sl").innerText=sl.toFixed(2);
+document.getElementById("tp1").innerText=tp1.toFixed(2);
+document.getElementById("tp2").innerText=tp2.toFixed(2);
+
+// ALERT ONLY WHEN NEW SIGNAL APPEARS
+sendAlert(signal);
+
+}
+
+function start(){
+refreshAll();
+setInterval(refreshAll,60000);
+}
+
+start();
+
+</script>
+
+</body>
+</html>
